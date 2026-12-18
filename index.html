@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anotador de partidos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav>
+    <h1>⚽ <span>Anotador</span></h1>
+    <button class="nav-btn active" data-view="live">Anotador en vivo</button>
+    <button class="nav-btn" data-view="new">Registrar partido</button>
+    <button class="nav-btn" data-view="matches">Partidos y resultados</button>
+    <button class="nav-btn" data-view="stats">Historial y estadísticas</button>
+  </nav>
+  <main>
+    <section id="live" class="view active">
+      <h2>Anotador en vivo</h2>
+      <div class="card txt-import">
+        <h3>Importar archivo de texto</h3>
+        <p class="muted">Formato recomendado: <code>Clave: Valor</code>. Para goles puede usar goleadores y asistentes separados por coma.</p>
+        <div class="actions"><input id="txt-live-input" type="file" accept=".txt,text/plain"><button class="btn secondary" id="txt-live-clear" type="button">Eliminar importación</button></div>
+        <div id="txt-live-name" class="muted"></div>
+        <pre id="txt-live-output" class="txt-output">No hay contenido importado.</pre>
+      </div>
+      <div class="card">
+        <div class="grid grid-3">
+          <label>Equipo local<input id="liveHome" value="Local"></label>
+          <label>Minutos totales<input id="liveDuration" type="number" min="1" value="90"></label>
+          <label>Equipo visitante<input id="liveAway" value="Visitante"></label>
+        </div>
+        <div class="scoreboard">
+          <div><div class="team-name" id="liveHomeName">Local</div></div>
+          <div class="score"><span id="liveHomeScore">0</span>-<span id="liveAwayScore">0</span></div>
+          <div><div class="team-name" id="liveAwayName">Visitante</div></div>
+        </div>
+        <div class="timer" id="timer">00:00</div>
+        <div class="actions" style="justify-content:center">
+          <button class="btn good" id="timerToggle">Iniciar</button>
+          <button class="btn secondary" id="timerReset">Reiniciar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Registrar gol</h3>
+        <div class="event-row">
+          <label>Minuto<input id="eventMinute" type="number" min="1" value="1"></label>
+          <label>Goleador<input id="eventScorer" placeholder="Nombre del jugador"></label>
+          <label>Asistente<input id="eventAssist" placeholder="Opcional"></label>
+          <label>Equipo<select id="eventTeam"><option value="home">Local</option><option value="away">Visitante</option></select></label>
+        </div>
+        <div class="actions">
+          <button class="btn" id="addGoal">Añadir gol</button>
+          <button class="btn secondary" id="undoGoal">Deshacer último gol</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Eventos</h3>
+        <div id="liveEvents" class="muted">Aún no hay goles.</div>
+        <div class="actions"><button class="btn" id="saveLive">Guardar partido en el historial</button></div>
+      </div>
+    </section>
+
+    <section id="new" class="view">
+      <h2>Registrar partido</h2>
+      <div class="card txt-import">
+        <h3>Importar archivo de texto</h3>
+        <p class="muted">Formato recomendado: <code>Clave: Valor</code>.</p>
+        <div class="actions"><input id="txt-new-input" type="file" accept=".txt,text/plain"><button class="btn secondary" id="txt-new-clear" type="button">Eliminar importación</button></div>
+        <div id="txt-new-name" class="muted"></div>
+        <pre id="txt-new-output" class="txt-output">No hay contenido importado.</pre>
+      </div>
+      <form id="matchForm" class="card">
+        <div class="grid grid-3">
+          <label>Fecha<input id="matchDate" type="date" required></label>
+          <label>Competición<input id="competition" placeholder="Liga, Copa..." required></label>
+          <label>Estado<select id="matchStatus"><option>Finalizado</option><option>En juego</option><option>Programado</option></select></label>
+          <label>Equipo local<input id="homeTeam" required></label>
+          <label>Goles local<input id="homeScore" type="number" min="0" value="0" required></label>
+          <label>Goleadores local (separados por coma)<input id="homeScorers" placeholder="Ej: Messi, Messi"></label>
+          <label>Equipo visitante<input id="awayTeam" required></label>
+          <label>Goles visitante<input id="awayScore" type="number" min="0" value="0" required></label>
+          <label>Goleadores visitante (separados por coma)<input id="awayScorers" placeholder="Ej: Mbappé"></label>
+          <label>Asistentes local (separados por coma)<input id="homeAssists" placeholder="Jugador 1, Jugador 2"></label>
+          <label>Asistentes visitante (separados por coma)<input id="awayAssists" placeholder="Jugador 1, Jugador 2"></label>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit">Guardar partido</button>
+          <button class="btn secondary" type="reset">Limpiar</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="matches" class="view">
+      <h2>Partidos y resultados</h2>
+      <div class="card txt-import">
+        <h3>Importar archivo de texto</h3>
+        <p class="muted">Formato recomendado: <code>Clave: Valor</code> para un partido, JSON para varios o el formato `Equipo goles-goles Equipo`.</p>
+        <div class="actions"><input id="txt-matches-input" type="file" accept=".txt,text/plain"><button class="btn secondary" id="txt-matches-clear" type="button">Eliminar importación</button></div>
+        <div id="txt-matches-name" class="muted"></div>
+        <pre id="txt-matches-output" class="txt-output">No hay contenido importado.</pre>
+      </div>
+      <div class="toolbar">
+        <input id="matchSearch" placeholder="Buscar equipo o competición">
+        <button class="btn danger" id="clearHistory">Borrar todo el historial</button>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Competición</th><th>Partido</th><th>Resultado</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="matchesTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="stats" class="view">
+      <h2>Historial y estadísticas</h2>
+      <div class="card txt-import">
+        <h3>Importar archivo de texto</h3>
+        <p class="muted">Formato recomendado: <code>Clave: Valor</code>, por ejemplo `Equipo A: Águilas` y `Equipo B: Leones`.</p>
+        <div class="actions"><input id="txt-stats-input" type="file" accept=".txt,text/plain"><button class="btn secondary" id="txt-stats-clear" type="button">Eliminar importación</button></div>
+        <div id="txt-stats-name" class="muted"></div>
+        <pre id="txt-stats-output" class="txt-output">No hay contenido importado.</pre>
+      </div>
+      <div class="grid grid-3">
+        <div class="stat"><span class="muted">Partidos</span><strong id="statMatches">0</strong></div>
+        <div class="stat"><span class="muted">Goles</span><strong id="statGoals">0</strong></div>
+        <div class="stat"><span class="muted">Equipos</span><strong id="statTeams">0</strong></div>
+      </div>
+      <div class="card">
+        <h3>Historial cara a cara</h3>
+        <div class="grid grid-2">
+          <label>Equipo A<select id="h2hA"></select></label>
+          <label>Equipo B<select id="h2hB"></select></label>
+        </div>
+        <div id="h2hResult" class="muted" style="margin-top:16px"></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card table-wrap"><h3>Máximos goleadores</h3><table><thead><tr><th>Jugador</th><th>Goles</th></tr></thead><tbody id="scorersTable"></tbody></table></div>
+        <div class="card table-wrap"><h3>Máximos asistentes</h3><table><thead><tr><th>Jugador</th><th>Asistencias</th></tr></thead><tbody id="assistsTable"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
